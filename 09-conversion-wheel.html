@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dose Conversion Wheel - Lux Molecules Peptide Calculator</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .wheel-read { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:6px 0 26px; }
+  .wheel-read .cell { text-align:center; background:#fff; border:1px solid var(--panel-edge); border-radius:var(--radius-sm); padding:18px; }
+  .wheel-read .cell .v { font-family:'Cinzel',serif; font-size:36px; font-weight:700; color:var(--gold-deep); line-height:1; }
+  .wheel-read .cell .l { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); font-weight:700; margin-top:8px; }
+  .slider-wrap { margin: 8px 0 4px; }
+  .slider-top { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px; }
+  .slider-top .dose-now { font-family:'Cinzel',serif; font-size:30px; font-weight:700; color:var(--ink); }
+  .slider-top .dose-lab { font-size:13px; color:var(--ink-faint); font-weight:600; }
+  input[type=range].wheel {
+    -webkit-appearance:none; width:100%; height:12px; border-radius:8px;
+    background:#efe7d3; outline:none; border:1px solid #d9cbae;
+  }
+  input[type=range].wheel::-webkit-slider-thumb {
+    -webkit-appearance:none; width:30px; height:30px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#e6c668,#b8932f); border:3px solid #fff;
+    box-shadow:0 4px 10px rgba(120,90,20,.4); cursor:pointer;
+  }
+  input[type=range].wheel::-moz-range-thumb {
+    width:30px; height:30px; border-radius:50%; background:#c8a13c; border:3px solid #fff; cursor:pointer;
+  }
+  .scale-lbls { display:flex; justify-content:space-between; font:600 11px 'Mulish'; color:var(--ink-faint); margin-top:8px; }
+  .hint { font-size:12.5px; color:var(--ink-faint); margin-top:18px; text-align:center; }
+  .metric-row { margin-top:24px; }
+</style>
+</head>
+<body>
+<div data-lux-header></div>
+
+<section class="hero">
+  <div class="eyebrow">Draw &amp; Dose</div>
+  <h1>Peptide Calculator</h1>
+  <p>Calculate accurate dosages for administering peptides with an insulin syringe. Drag the dial to dial in any dose and watch volume and syringe units update instantly.</p>
+  <div style="margin-top:16px;font-size:12px;color:var(--gold-deep);font-weight:700;letter-spacing:.22em;text-transform:uppercase">Option 09 · Dose Conversion Wheel</div>
+</section>
+
+<div class="calc-wrap">
+  <div class="panel">
+    <div class="panel-title">Your Parameters</div>
+    <div id="calc-controls"></div>
+  </div>
+  <div class="panel">
+    <div class="result-head"><h2>Live Conversion</h2></div>
+    <div class="result-viz">
+      <div class="wheel-read">
+        <div class="cell"><div class="v" id="w-units">-</div><div class="l">syringe units</div></div>
+        <div class="cell"><div class="v" id="w-vol">-</div><div class="l">millilitres</div></div>
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-top">
+          <span class="dose-now" id="w-dose">-</span>
+          <span class="dose-lab">drag to set dose</span>
+        </div>
+        <input type="range" class="wheel" id="w-range" min="0.05" max="10" step="0.05" value="0.25">
+        <div class="scale-lbls"><span id="w-min">0.05 mg</span><span id="w-max">10 mg</span></div>
+      </div>
+      <p class="hint">Moving the dial overrides the dose pills on the left at the same vial concentration.</p>
+      <div class="metric-row">
+        <div class="metric"><span class="k">Concentration</span><span class="v" id="w-conc">-</span></div>
+        <div class="metric"><span class="k">Doses per vial</span><span class="v" id="w-doses">-</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-lux-footer></div>
+
+<script src="assets/layout.js"></script>
+<script src="assets/calculator.js"></script>
+<script>
+const range = document.getElementById('w-range');
+let concentration = 10/3, strength = 10;
+
+function show(dose) {
+  const vol = dose / concentration;
+  const units = vol * 100;
+  document.getElementById('w-units').textContent = Math.round(units*10)/10;
+  document.getElementById('w-vol').textContent = Math.round(vol*1000)/1000;
+  document.getElementById('w-dose').textContent = (dose>=1? (Math.round(dose*100)/100)+' mg' : Math.round(dose*1000)+' mcg');
+  document.getElementById('w-conc').textContent = Math.round(concentration*100)/100 + ' mg/mL';
+  document.getElementById('w-doses').textContent = Math.floor(strength/dose) + ' doses';
+}
+range.addEventListener('input', () => show(parseFloat(range.value)));
+
+LuxCalc.init({ render(r) {
+  concentration = r.concentration; strength = r.strength;
+  // adapt slider range to the vial
+  range.max = Math.max(r.strength, r.dose);
+  document.getElementById('w-max').textContent = (Math.round(range.max*100)/100) + ' mg';
+  range.value = r.dose;
+  show(r.dose);
+}});
+</script>
+</body>
+</html>

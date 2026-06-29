@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Injection Timeline - Lux Molecules Peptide Calculator</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .freq { display:flex; gap:8px; margin-bottom:20px; }
+  .freq button { border:1px solid var(--panel-edge); background:#fff; border-radius:9px; padding:8px 14px; font:600 13px 'Mulish'; color:var(--ink-soft); cursor:pointer; }
+  .freq button.active { background:linear-gradient(180deg,var(--gold-bright),var(--gold)); color:#fff; border-color:var(--gold); }
+  .tl-read { text-align:center; margin-bottom:18px; }
+  .tl-read .big { font-family:'Cinzel',serif; font-size:40px; font-weight:700; color:var(--gold-deep); line-height:1; }
+  .tl-read .cap { font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); font-weight:700; margin-top:6px; }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:7px; }
+  .day {
+    aspect-ratio:1/1; border-radius:9px; border:1px solid #e3d8c4; background:#fff;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative;
+  }
+  .day .d { font:700 13px 'Cinzel'; color:var(--ink); }
+  .day .dot { width:7px; height:7px; border-radius:50%; background:linear-gradient(180deg,#d9b552,#b8932f); margin-top:3px; }
+  .day.empty { background:transparent; border:1px dashed #e3d8c4; }
+  .more { text-align:center; color:var(--ink-faint); font-size:13px; margin-top:12px; }
+  .metric-row { margin-top:24px; }
+</style>
+</head>
+<body>
+<div data-lux-header></div>
+
+<section class="hero">
+  <div class="eyebrow">Draw &amp; Dose</div>
+  <h1>Peptide Calculator</h1>
+  <p>Calculate accurate dosages for administering peptides with an insulin syringe. Map every dose in the vial across a dosing schedule so you know how long it lasts.</p>
+  <div style="margin-top:16px;font-size:12px;color:var(--gold-deep);font-weight:700;letter-spacing:.22em;text-transform:uppercase">Option 07 · Injection Timeline</div>
+</section>
+
+<div class="calc-wrap">
+  <div class="panel">
+    <div class="panel-title">Your Parameters</div>
+    <div id="calc-controls"></div>
+  </div>
+  <div class="panel">
+    <div class="result-head"><h2>Dosing Schedule</h2></div>
+    <div class="result-viz">
+      <div class="freq" id="freq">
+        <button data-f="1" class="active">Daily</button>
+        <button data-f="2">Every 2 days</button>
+        <button data-f="3.5">2× / week</button>
+        <button data-f="7">Weekly</button>
+      </div>
+      <div class="tl-read"><div class="big" id="tl-span">-</div><div class="cap">vial lasts</div></div>
+      <div class="cal" id="cal"></div>
+      <div class="more" id="more"></div>
+      <div class="metric-row">
+        <div class="metric"><span class="k">Total doses</span><span class="v" id="tl-doses">-</span></div>
+        <div class="metric"><span class="k">Draw per dose</span><span class="v" id="tl-units">-</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-lux-footer></div>
+
+<script src="assets/layout.js"></script>
+<script src="assets/calculator.js"></script>
+<script>
+let freq = 1, last = null;
+document.getElementById('freq').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#freq button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); freq = parseFloat(b.dataset.f);
+  if (last) paint(last);
+});
+
+function paint(r) {
+  last = r;
+  const doses = Math.floor(r.doses);
+  const totalDays = Math.round(doses * freq);
+  const cal = document.getElementById('cal'); cal.innerHTML = '';
+  const show = Math.min(totalDays, 35);
+  let injected = 0;
+  for (let day = 1; day <= show; day++) {
+    const isDose = ((day - 1) % freq) < 1 && injected < doses;
+    const d = document.createElement('div');
+    d.className = 'day' + (isDose ? '' : ' empty');
+    d.innerHTML = `<span class="d">${day}</span>` + (isDose ? `<span class="dot"></span>` : '');
+    if (isDose) injected++;
+    cal.appendChild(d);
+  }
+  document.getElementById('more').textContent = totalDays > show ? `… continues for ${totalDays - show} more days (${doses} doses total)` : '';
+  document.getElementById('tl-span').textContent = totalDays >= 14 ? (Math.round(totalDays/7*10)/10) + ' weeks' : totalDays + ' days';
+  document.getElementById('tl-doses').textContent = doses + ' doses';
+  document.getElementById('tl-units').textContent = r.f.unitsNum + ' u';
+}
+LuxCalc.init({ render: paint });
+</script>
+</body>
+</html>

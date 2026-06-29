@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dose Comparison Bar - Lux Molecules Peptide Calculator</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .bar-block { margin: 8px 0 28px; }
+  .bar-cap { display:flex; justify-content:space-between; font-size:13px; color:var(--ink-soft); font-weight:600; margin-bottom:8px; }
+  .bar-track { height: 30px; background:#efe7d3; border:1px solid #d9cbae; border-radius:10px; overflow:hidden; position:relative; }
+  .bar-fill { height:100%; width:0; background:linear-gradient(90deg,#e6c668,#b8932f); transition:width .9s cubic-bezier(.22,.61,.36,1); }
+  .bar-pct { position:absolute; right:10px; top:50%; transform:translateY(-50%); font:700 12px 'Cinzel'; color:var(--ink); }
+  .seg-track { display:flex; gap:3px; flex-wrap:wrap; margin-top:6px; }
+  .seg { height:18px; flex:1 1 10px; min-width:8px; background:#efe7d3; border-radius:3px; }
+  .seg.on { background:linear-gradient(180deg,#d9b552,#b8932f); }
+  .seg.first { outline:2px solid var(--gold-deep); outline-offset:1px; }
+  .big-read { text-align:center; margin: 6px 0 22px; }
+  .big-read .big { font-family:'Cinzel',serif; font-size:44px; font-weight:700; color:var(--gold-deep); line-height:1; }
+  .big-read .cap { font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-faint); font-weight:700; margin-top:8px; }
+</style>
+</head>
+<body>
+<div data-lux-header></div>
+
+<section class="hero">
+  <div class="eyebrow">Draw &amp; Dose</div>
+  <h1>Peptide Calculator</h1>
+  <p>Calculate accurate dosages for administering peptides with an insulin syringe. See how a single dose compares to the whole vial and how many doses it holds.</p>
+  <div style="margin-top:16px;font-size:12px;color:var(--gold-deep);font-weight:700;letter-spacing:.22em;text-transform:uppercase">Option 06 · Dose Comparison Bar</div>
+</section>
+
+<div class="calc-wrap">
+  <div class="panel">
+    <div class="panel-title">Your Parameters</div>
+    <div id="calc-controls"></div>
+  </div>
+  <div class="panel">
+    <div class="result-head"><h2>Dose vs. Vial</h2></div>
+    <div class="result-viz">
+      <div class="big-read"><div class="big" id="b-doses">-</div><div class="cap">total doses per vial</div></div>
+
+      <div class="bar-block">
+        <div class="bar-cap"><span>One dose</span><span id="b-onelabel">-</span></div>
+        <div class="bar-track"><div class="bar-fill" id="b-fill"></div><span class="bar-pct" id="b-pct"></span></div>
+      </div>
+
+      <div class="bar-cap"><span>Vial broken into doses</span><span id="b-vialtotal">-</span></div>
+      <div class="seg-track" id="b-segs"></div>
+
+      <div class="metric-row" style="margin-top:26px">
+        <div class="metric"><span class="k">Draw per dose</span><span class="v" id="b-units">-</span></div>
+        <div class="metric"><span class="k">Volume per dose</span><span class="v" id="b-vol">-</span></div>
+        <div class="metric"><span class="k">Concentration</span><span class="v" id="b-conc">-</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-lux-footer></div>
+
+<script src="assets/layout.js"></script>
+<script src="assets/calculator.js"></script>
+<script>
+LuxCalc.init({ render(r) {
+  const dosesN = r.doses;
+  const pct = Math.min(100, (1 / dosesN) * 100);
+  document.getElementById('b-doses').textContent = Math.floor(dosesN);
+  document.getElementById('b-fill').style.width = pct + '%';
+  document.getElementById('b-pct').textContent = (Math.round(pct*10)/10) + '%';
+  document.getElementById('b-onelabel').textContent = r.f.dose + ' of ' + r.f.strength;
+  document.getElementById('b-vialtotal').textContent = Math.floor(dosesN) + ' doses';
+
+  const segs = document.getElementById('b-segs');
+  segs.innerHTML = '';
+  const n = Math.min(Math.floor(dosesN), 60);
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('div');
+    s.className = 'seg on' + (i === 0 ? ' first' : '');
+    segs.appendChild(s);
+  }
+  document.getElementById('b-units').textContent = r.f.unitsNum + ' u';
+  document.getElementById('b-vol').textContent = (Math.round(r.volumeML*1000)/1000) + ' mL';
+  document.getElementById('b-conc').textContent = (Math.round(r.concentration*100)/100) + ' mg/mL';
+}});
+</script>
+</body>
+</html>

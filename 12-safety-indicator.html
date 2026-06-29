@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Safety Indicator - Lux Molecules Peptide Calculator</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .safe-stage { text-align:center; }
+  .lights { display:flex; justify-content:center; gap:18px; margin:6px 0 24px; }
+  .light { width:64px; height:64px; border-radius:50%; background:#e7dcc4; opacity:.25; transition:opacity .3s, box-shadow .3s; }
+  .light.green.on { opacity:1; background:radial-gradient(circle at 35% 30%,#7cb86a,#4d7d40); box-shadow:0 0 24px rgba(91,138,78,.6); }
+  .light.amber.on { opacity:1; background:radial-gradient(circle at 35% 30%,#e3c150,#c79420); box-shadow:0 0 24px rgba(199,148,32,.6); }
+  .light.red.on   { opacity:1; background:radial-gradient(circle at 35% 30%,#d97a64,#c2553d); box-shadow:0 0 24px rgba(194,85,61,.6); }
+  .verdict { font-family:'Cinzel',serif; font-size:30px; font-weight:700; line-height:1.1; }
+  .verdict.green { color:#4d7d40; } .verdict.amber { color:#a87a14; } .verdict.red { color:#b3492f; }
+  .verdict-sub { color:var(--ink-soft); font-size:15px; margin:10px auto 24px; max-width:420px; line-height:1.6; }
+  .band { height:26px; border-radius:8px; overflow:hidden; display:flex; border:1px solid #d9cbae; position:relative; }
+  .band .g{flex:50;background:linear-gradient(90deg,#9cc78a,#6fa85c);} .band .a{flex:30;background:linear-gradient(90deg,#e7cd6a,#cf9d24);} .band .r{flex:20;background:linear-gradient(90deg,#dd8a73,#c2553d);}
+  .band-marker { position:absolute; top:-6px; bottom:-6px; width:3px; background:var(--ink); border-radius:2px; transition:left .6s; }
+  .band-lbls { display:flex; justify-content:space-between; font:600 11px 'Mulish'; color:var(--ink-faint); margin-top:8px; }
+  .metric-row { margin-top:26px; }
+</style>
+</head>
+<body>
+<div data-lux-header></div>
+
+<section class="hero">
+  <div class="eyebrow">Draw &amp; Dose</div>
+  <h1>Peptide Calculator</h1>
+  <p>Calculate accurate dosages for administering peptides with an insulin syringe. A traffic-light indicator flags whether the draw sits in a comfortable range on the syringe.</p>
+  <div style="margin-top:16px;font-size:12px;color:var(--gold-deep);font-weight:700;letter-spacing:.22em;text-transform:uppercase">Option 12 · Color-Coded Safety Indicator</div>
+</section>
+
+<div class="calc-wrap">
+  <div class="panel">
+    <div class="panel-title">Your Parameters</div>
+    <div id="calc-controls"></div>
+  </div>
+  <div class="panel">
+    <div class="result-head"><h2>Draw Check</h2></div>
+    <div class="result-viz safe-stage">
+      <div class="lights">
+        <div class="light green" id="lt-g"></div>
+        <div class="light amber" id="lt-a"></div>
+        <div class="light red" id="lt-r"></div>
+      </div>
+      <div class="verdict" id="sf-verdict">-</div>
+      <div class="verdict-sub" id="sf-sub"></div>
+      <div class="band">
+        <div class="g"></div><div class="a"></div><div class="r"></div>
+        <div class="band-marker" id="sf-marker"></div>
+      </div>
+      <div class="band-lbls"><span>0 u</span><span>50</span><span>80</span><span>100 u</span></div>
+      <div class="metric-row">
+        <div class="metric"><span class="k">Draw to</span><span class="v" id="sf-units">-</span></div>
+        <div class="metric"><span class="k">Volume</span><span class="v" id="sf-vol">-</span></div>
+        <div class="metric"><span class="k">Concentration</span><span class="v" id="sf-conc">-</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-lux-footer></div>
+
+<script src="assets/layout.js"></script>
+<script src="assets/calculator.js"></script>
+<script>
+LuxCalc.init({ render(r) {
+  const u = r.units;
+  const g=document.getElementById('lt-g'), a=document.getElementById('lt-a'), rl=document.getElementById('lt-r');
+  g.classList.remove('on'); a.classList.remove('on'); rl.classList.remove('on');
+  const v=document.getElementById('sf-verdict'), sub=document.getElementById('sf-sub');
+  v.className='verdict'; let cls, title, msg;
+  if (u > 100) { cls='red'; title='Exceeds Syringe'; msg='This draw is more than a single U-100 syringe holds. Add more bacteriostatic water or split the dose.'; rl.classList.add('on'); }
+  else if (u > 80) { cls='red'; title='Very High Fill'; msg='The draw nearly fills the syringe. Consider more diluent for a more precise, comfortable draw.'; rl.classList.add('on'); }
+  else if (u > 50) { cls='amber'; title='Higher Dose'; msg='A larger draw - readable, but check your concentration if you prefer a smaller volume.'; a.classList.add('on'); }
+  else { cls='green'; title='Comfortable Draw'; msg='This draw sits in an easy-to-read range on a U-100 insulin syringe.'; g.classList.add('on'); }
+  v.classList.add(cls); v.textContent=title; sub.textContent=msg;
+  document.getElementById('sf-marker').style.left = Math.min(100, u) + '%';
+  document.getElementById('sf-units').textContent=(Math.round(u*10)/10)+' u';
+  document.getElementById('sf-vol').textContent=(Math.round(r.volumeML*1000)/1000)+' mL';
+  document.getElementById('sf-conc').textContent=(Math.round(r.concentration*100)/100)+' mg/mL';
+}});
+</script>
+</body>
+</html>

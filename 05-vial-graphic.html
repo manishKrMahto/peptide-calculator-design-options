@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vial Graphic - Lux Molecules Peptide Calculator</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .vial-stage { display:grid; grid-template-columns: 160px 1fr; gap: 28px; align-items:center; }
+  svg.vial { width:100%; height:auto; }
+  .vial-info .big { font-family:'Cinzel',serif; font-size:40px; font-weight:700; color:var(--gold-deep); line-height:1; }
+  .vial-info .cap { font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); font-weight:700; margin:6px 0 20px; }
+  .legend { display:flex; gap:18px; margin:10px 0 18px; font-size:13px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:middle; }
+  @media (max-width:520px){ .vial-stage{ grid-template-columns:120px 1fr; } }
+</style>
+</head>
+<body>
+<div data-lux-header></div>
+
+<section class="hero">
+  <div class="eyebrow">Draw &amp; Dose</div>
+  <h1>Peptide Calculator</h1>
+  <p>Calculate accurate dosages for administering peptides with an insulin syringe. See exactly how much bacteriostatic water to add to your peptide vial.</p>
+  <div style="margin-top:16px;font-size:12px;color:var(--gold-deep);font-weight:700;letter-spacing:.22em;text-transform:uppercase">Option 05 · Vial Graphic</div>
+</section>
+
+<div class="calc-wrap">
+  <div class="panel">
+    <div class="panel-title">Your Parameters</div>
+    <div id="calc-controls"></div>
+  </div>
+  <div class="panel">
+    <div class="result-head"><h2>Reconstitution</h2></div>
+    <div class="result-viz">
+      <div class="vial-stage">
+        <svg class="vial" viewBox="0 0 160 280" id="v-svg" aria-label="peptide vial"></svg>
+        <div class="vial-info">
+          <div class="big" id="v-water">-</div>
+          <div class="cap">BAC water to add</div>
+          <div class="legend">
+            <span><i style="background:linear-gradient(180deg,#d9b552,#b8932f)"></i>Solution</span>
+            <span><i style="background:#efe7d3;border:1px solid #d9cbae"></i>Air space</span>
+          </div>
+          <div class="metric-row">
+            <div class="metric"><span class="k">Peptide in vial</span><span class="v" id="v-strength">-</span></div>
+            <div class="metric"><span class="k">Final concentration</span><span class="v" id="v-conc">-</span></div>
+            <div class="metric"><span class="k">Draw per dose</span><span class="v" id="v-units">-</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-lux-footer></div>
+
+<script src="assets/layout.js"></script>
+<script src="assets/calculator.js"></script>
+<script>
+const SVGNS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('v-svg');
+function el(t,a){const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+// vial body geometry
+const BX=44, BW=72, BTOP=70, BBOT=250; // liquid area
+function draw(fillFrac){
+  svg.innerHTML='';
+  const defs=el('defs');
+  const lg=el('linearGradient',{id:'lg',x1:0,y1:0,x2:0,y2:1});
+  lg.appendChild(el('stop',{offset:0,'stop-color':'#e6c668'}));
+  lg.appendChild(el('stop',{offset:1,'stop-color':'#b8932f'}));
+  defs.appendChild(lg); svg.appendChild(defs);
+  // cap
+  svg.appendChild(el('rect',{x:BX+14,y:20,width:BW-28,height:16,rx:3,fill:'#8a6d1d'}));
+  svg.appendChild(el('rect',{x:BX+8,y:34,width:BW-16,height:18,rx:4,fill:'#cdbd9c'}));
+  // neck
+  svg.appendChild(el('rect',{x:BX+18,y:50,width:BW-36,height:14,fill:'#e7dcc4',stroke:'#d9cbae'}));
+  // body (glass)
+  svg.appendChild(el('rect',{x:BX,y:64,width:BW,height:BBOT-64+8,rx:14,fill:'#fbf7ee',stroke:'#d9cbae','stroke-width':2}));
+  // liquid
+  const fy = BBOT - (BBOT-BTOP)*fillFrac;
+  svg.appendChild(el('rect',{x:BX+3,y:fy,width:BW-6,height:BBOT-fy+5,rx:10,fill:'url(#lg)'}));
+  // meniscus highlight
+  svg.appendChild(el('rect',{x:BX+3,y:fy,width:BW-6,height:3,fill:'rgba(255,255,255,.45)'}));
+  // shine
+  svg.appendChild(el('rect',{x:BX+8,y:80,width:10,height:150,rx:5,fill:'rgba(255,255,255,.35)'}));
+}
+LuxCalc.init({ render(r) {
+  // fill fraction of drawn water vs a 5mL reference vial capacity
+  const cap = Math.max(5, r.water);
+  draw(Math.min(1, r.water / cap));
+  document.getElementById('v-water').innerHTML=(Math.round(r.water*100)/100)+' <span style="font-size:18px;color:var(--ink-faint)">mL</span>';
+  document.getElementById('v-strength').textContent=r.f.strength;
+  document.getElementById('v-conc').textContent=(Math.round(r.concentration*100)/100)+' mg/mL';
+  document.getElementById('v-units').textContent=r.f.unitsNum+' u';
+}});
+</script>
+</body>
+</html>

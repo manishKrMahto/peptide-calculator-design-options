@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syringe Fill Animation - Lux Molecules Peptide Calculator</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .fill-stage { text-align:center; }
+  .syr { position: relative; width: 100%; max-width: 440px; margin: 14px auto 8px; }
+  .barrel {
+    position: relative; height: 70px; border: 2px solid #d3c4a4; border-radius: 12px;
+    background: linear-gradient(180deg,#fff,#fbf7ee); overflow: hidden; box-shadow: inset 0 2px 6px rgba(0,0,0,.04);
+  }
+  .liquid {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+    background: linear-gradient(90deg,#e6c668,#c8a13c,#b8932f);
+    transition: width 1.1s cubic-bezier(.22,.61,.36,1);
+  }
+  .liquid::after { content:""; position:absolute; right:0; top:0; bottom:0; width:6px; background:rgba(255,255,255,.35); }
+  .ticks { position:absolute; left:0; right:0; top:-2px; height:70px; pointer-events:none; }
+  .ticks i { position:absolute; top:0; width:1px; height:12px; background:#c3b291; }
+  .ticks i.maj { height:18px; width:1.5px; background:#a99876; }
+  .ticks b { position:absolute; top:20px; transform:translateX(-50%); font:600 9px 'Mulish'; color:var(--ink-faint); }
+  .needle { position:absolute; right:-46px; top:50%; transform:translateY(-50%); width:46px; height:6px; background:#cdbd9c; border-radius:3px; }
+  .plunger { position:absolute; left:-16px; top:50%; transform:translateY(-50%); width:16px; height:84px; background:#e7dcc4; border:2px solid #cdbd9c; border-radius:4px; }
+  .fill-read .big { font-family:'Cinzel',serif; font-size:52px; font-weight:700; color:var(--gold-deep); line-height:1; margin-top:30px; }
+  .fill-read .cap { font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-faint); font-weight:700; margin-top:8px; }
+  .metric-row { margin-top:26px; }
+</style>
+</head>
+<body>
+<div data-lux-header></div>
+
+<section class="hero">
+  <div class="eyebrow">Draw &amp; Dose</div>
+  <h1>Peptide Calculator</h1>
+  <p>Calculate accurate dosages for administering peptides with an insulin syringe. Watch the syringe fill to your exact draw level each time you change a value.</p>
+  <div style="margin-top:16px;font-size:12px;color:var(--gold-deep);font-weight:700;letter-spacing:.22em;text-transform:uppercase">Option 04 · Syringe Fill Animation</div>
+</section>
+
+<div class="calc-wrap">
+  <div class="panel">
+    <div class="panel-title">Your Parameters</div>
+    <div id="calc-controls"></div>
+  </div>
+  <div class="panel">
+    <div class="result-head"><h2>Draw Syringe To</h2></div>
+    <div class="result-viz fill-stage">
+      <div class="syr">
+        <div class="plunger"></div>
+        <div class="barrel">
+          <div class="liquid" id="liquid"></div>
+        </div>
+        <div class="ticks" id="ticks"></div>
+        <div class="needle"></div>
+      </div>
+      <div class="fill-read"><div class="big" id="f-units">-</div><div class="cap">units · U-100 syringe</div></div>
+      <div class="metric-row">
+        <div class="metric"><span class="k">Volume to draw</span><span class="v" id="f-vol">-</span></div>
+        <div class="metric"><span class="k">Concentration</span><span class="v" id="f-conc">-</span></div>
+        <div class="metric"><span class="k">Doses per vial</span><span class="v" id="f-doses">-</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-lux-footer></div>
+
+<script src="assets/layout.js"></script>
+<script src="assets/calculator.js"></script>
+<script>
+const ticks = document.getElementById('ticks');
+for (let u=0; u<=100; u+=5){
+  const i = document.createElement('i');
+  i.style.left = u + '%';
+  if (u%10===0){ i.className='maj'; const b=document.createElement('b'); b.style.left=u+'%'; b.textContent=u; ticks.appendChild(b); }
+  ticks.appendChild(i);
+}
+LuxCalc.init({ render(r) {
+  const pct = Math.min(r.units, 100);
+  document.getElementById('liquid').style.width = pct + '%';
+  document.getElementById('f-units').textContent = r.f.unitsNum;
+  document.getElementById('f-vol').textContent = (Math.round(r.volumeML*1000)/1000) + ' mL';
+  document.getElementById('f-conc').textContent = (Math.round(r.concentration*100)/100) + ' mg/mL';
+  document.getElementById('f-doses').textContent = Math.floor(r.doses) + ' doses';
+}});
+</script>
+</body>
+</html>

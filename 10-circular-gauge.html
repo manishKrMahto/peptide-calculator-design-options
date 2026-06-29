@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circular Gauge - Lux Molecules Peptide Calculator</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .gauge-stage { text-align:center; }
+  svg.gauge { width:100%; max-width:360px; height:auto; }
+  .gauge-num text { font-family:'Cinzel',serif; }
+  .g-center { font-family:'Cinzel',serif; }
+  .metric-row { margin-top:14px; }
+  .tick-num { font:600 11px 'Mulish'; fill:var(--ink-faint); }
+</style>
+</head>
+<body>
+<div data-lux-header></div>
+
+<section class="hero">
+  <div class="eyebrow">Draw &amp; Dose</div>
+  <h1>Peptide Calculator</h1>
+  <p>Calculate accurate dosages for administering peptides with an insulin syringe. A gauge sweeps to the exact number of units to draw on a U-100 scale.</p>
+  <div style="margin-top:16px;font-size:12px;color:var(--gold-deep);font-weight:700;letter-spacing:.22em;text-transform:uppercase">Option 10 · Circular Gauge</div>
+</section>
+
+<div class="calc-wrap">
+  <div class="panel">
+    <div class="panel-title">Your Parameters</div>
+    <div id="calc-controls"></div>
+  </div>
+  <div class="panel">
+    <div class="result-head"><h2>Units Gauge</h2></div>
+    <div class="result-viz gauge-stage">
+      <svg class="gauge" viewBox="0 0 300 200" id="g-svg" aria-label="units gauge"></svg>
+      <div class="metric-row">
+        <div class="metric"><span class="k">Volume to draw</span><span class="v" id="g-vol">-</span></div>
+        <div class="metric"><span class="k">Concentration</span><span class="v" id="g-conc">-</span></div>
+        <div class="metric"><span class="k">Doses per vial</span><span class="v" id="g-doses">-</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-lux-footer></div>
+
+<script src="assets/layout.js"></script>
+<script src="assets/calculator.js"></script>
+<script>
+const SVGNS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('g-svg');
+const CX=150, CY=160, R=120;
+const A0=180, A1=0; // degrees, left to right (top semicircle)
+function el(t,a){const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+function pt(ang,r){const a=ang*Math.PI/180;return [CX+r*Math.cos(a), CY-r*Math.sin(a)];}
+function arc(r,from,to,attrs){
+  const [x1,y1]=pt(from,r),[x2,y2]=pt(to,r);
+  const large = Math.abs(to-from)>180?1:0;
+  const sweep = to<from?1:0; // going clockwise as angle decreases
+  const p=el('path',Object.assign({d:`M ${x1} ${y1} A ${r} ${r} 0 ${large} ${sweep} ${x2} ${y2}`,fill:'none'},attrs));
+  return p;
+}
+function valToAng(v){ return A0 + (A1-A0)*(v/100); } // 0u->180deg, 100u->0deg
+
+function build(units){
+  svg.innerHTML='';
+  const defs=el('defs');
+  const lg=el('linearGradient',{id:'gg',x1:0,y1:0,x2:1,y2:0});
+  lg.appendChild(el('stop',{offset:0,'stop-color':'#e6c668'}));
+  lg.appendChild(el('stop',{offset:1,'stop-color':'#b8932f'}));
+  defs.appendChild(lg); svg.appendChild(defs);
+  // track
+  svg.appendChild(arc(R,A0,A1,{stroke:'#efe7d3','stroke-width':22,'stroke-linecap':'round'}));
+  // value arc
+  const u=Math.min(units,100);
+  svg.appendChild(arc(R,A0,valToAng(u),{stroke:'url(#gg)','stroke-width':22,'stroke-linecap':'round'}));
+  // ticks
+  for(let v=0;v<=100;v+=10){
+    const ang=valToAng(v);
+    const [x1,y1]=pt(ang,R-16),[x2,y2]=pt(ang,R+2);
+    svg.appendChild(el('line',{x1,y1,x2,y2,stroke:'#c3b291','stroke-width':2}));
+    const [tx,ty]=pt(ang,R-30);
+    const t=el('text',{x:tx,y:ty+4,'text-anchor':'middle',class:'tick-num'}); t.textContent=v; svg.appendChild(t);
+  }
+  // needle
+  const [nx,ny]=pt(valToAng(u),R-26);
+  svg.appendChild(el('line',{x1:CX,y1:CY,x2:nx,y2:ny,stroke:'#8a6d1d','stroke-width':4,'stroke-linecap':'round'}));
+  svg.appendChild(el('circle',{cx:CX,cy:CY,r:9,fill:'#8a6d1d'}));
+  // center readout
+  const big=el('text',{x:CX,y:CY-34,'text-anchor':'middle',class:'g-center',fill:'#8a6d1d','font-size':46,'font-weight':700});
+  big.textContent=Math.round(units*10)/10; svg.appendChild(big);
+  const cap=el('text',{x:CX,y:CY-14,'text-anchor':'middle','font-size':12,fill:'#9a8f7d','letter-spacing':2});
+  cap.textContent='UNITS'; svg.appendChild(cap);
+}
+LuxCalc.init({ render(r) {
+  build(r.units);
+  document.getElementById('g-vol').textContent=(Math.round(r.volumeML*1000)/1000)+' mL';
+  document.getElementById('g-conc').textContent=(Math.round(r.concentration*100)/100)+' mg/mL';
+  document.getElementById('g-doses').textContent=Math.floor(r.doses)+' doses';
+}});
+</script>
+</body>
+</html>

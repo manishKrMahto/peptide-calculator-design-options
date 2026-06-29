@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graduated Measuring Scale - Lux Molecules Peptide Calculator</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .scale-stage { display: grid; grid-template-columns: 150px 1fr; gap: 26px; align-items: center; }
+  svg.scale { width: 100%; height: auto; }
+  .tick-num { font: 600 11px 'Mulish', sans-serif; fill: var(--ink-faint); }
+  .scale-readout .big { font-family:'Cinzel',serif; font-size:46px; font-weight:700; color:var(--gold-deep); line-height:1; }
+  .scale-readout .cap { font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-faint); font-weight:700; margin:6px 0 22px; }
+  .metric-row { margin-top: 4px; }
+  @media (max-width:520px){ .scale-stage{ grid-template-columns: 110px 1fr; } }
+</style>
+</head>
+<body>
+<div data-lux-header></div>
+
+<section class="hero">
+  <div class="eyebrow">Draw &amp; Dose</div>
+  <h1>Peptide Calculator</h1>
+  <p>Calculate accurate dosages for administering peptides with an insulin syringe. A graduated scale marks the exact volume of reconstituted solution to draw.</p>
+  <div style="margin-top:16px;font-size:12px;color:var(--gold-deep);font-weight:700;letter-spacing:.22em;text-transform:uppercase">Option 03 · Graduated Measuring Scale</div>
+</section>
+
+<div class="calc-wrap">
+  <div class="panel">
+    <div class="panel-title">Your Parameters</div>
+    <div id="calc-controls"></div>
+  </div>
+  <div class="panel">
+    <div class="result-head"><h2>Volume to Draw</h2></div>
+    <div class="result-viz">
+      <div class="scale-stage">
+        <svg class="scale" viewBox="0 0 150 320" id="sc-svg" aria-label="graduated scale"></svg>
+        <div class="scale-readout">
+          <div class="big" id="sc-vol">-</div>
+          <div class="cap">millilitres to draw</div>
+          <div class="metric-row">
+            <div class="metric"><span class="k">On U-100 syringe</span><span class="v" id="sc-units">-</span></div>
+            <div class="metric"><span class="k">Concentration</span><span class="v" id="sc-conc">-</span></div>
+            <div class="metric"><span class="k">Doses per vial</span><span class="v" id="sc-doses">-</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-lux-footer></div>
+
+<script src="assets/layout.js"></script>
+<script src="assets/calculator.js"></script>
+<script>
+const SVGNS = 'http://www.w3.org/2000/svg';
+const TOP = 24, BOT = 296, CX = 92, W = 40; // tube geometry
+const svg = document.getElementById('sc-svg');
+
+function el(tag, attrs) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+function draw(maxML, volML) {
+  svg.innerHTML = '';
+  // tube
+  svg.appendChild(el('rect', { x: CX-W/2, y: TOP, width: W, height: BOT-TOP, rx: 8, fill:'#fff', stroke:'#d9cbae', 'stroke-width':2 }));
+  // fill (from bottom up to volML)
+  const yFor = v => BOT - (BOT-TOP) * (v / maxML);
+  const yv = yFor(Math.min(volML, maxML));
+  const fill = el('rect', { x: CX-W/2+2, y: yv, width: W-4, height: BOT-yv-2, rx:6, fill:'url(#g)' });
+  const defs = el('defs'); const lg = el('linearGradient', { id:'g', x1:0,y1:0,x2:0,y2:1 });
+  lg.appendChild(el('stop',{offset:0,'stop-color':'#d9b552'})); lg.appendChild(el('stop',{offset:1,'stop-color':'#b8932f'}));
+  defs.appendChild(lg); svg.appendChild(defs); svg.appendChild(fill);
+
+  // ticks
+  const step = maxML <= 1 ? 0.1 : maxML <= 3 ? 0.5 : 1;
+  for (let v = 0; v <= maxML + 1e-9; v += step) {
+    const y = yFor(v);
+    const major = Math.abs((v / step) % (maxML<=1?5:1)) < 1e-9 || true;
+    svg.appendChild(el('line', { x1: CX-W/2-8, x2: CX-W/2, y1: y, y2: y, stroke:'#bbab8a', 'stroke-width':1.3 }));
+    const t = el('text', { x: CX-W/2-12, y: y+4, 'text-anchor':'end', class:'tick-num' });
+    t.textContent = (Math.round(v*100)/100); svg.appendChild(t);
+  }
+  // marker
+  const my = yFor(Math.min(volML, maxML));
+  svg.appendChild(el('line', { x1: CX-W/2, x2: CX+W/2+22, y1: my, y2: my, stroke:'#8a6d1d', 'stroke-width':2 }));
+  const tri = el('polygon', { points:`${CX+W/2},${my} ${CX+W/2+12},${my-7} ${CX+W/2+12},${my+7}`, fill:'#8a6d1d' });
+  svg.appendChild(tri);
+  const lab = el('text', { x: CX+W/2+26, y: my+4, class:'tick-num', fill:'#8a6d1d', style:'font-weight:700' });
+  lab.textContent = (Math.round(volML*1000)/1000)+' mL'; svg.appendChild(lab);
+}
+
+LuxCalc.init({ render(r) {
+  const maxML = Math.max(r.water, r.volumeML * 1.1, 0.1);
+  draw(maxML, r.volumeML);
+  document.getElementById('sc-vol').innerHTML = (Math.round(r.volumeML*1000)/1000) + ' <span style="font-size:18px;color:var(--ink-faint)">mL</span>';
+  document.getElementById('sc-units').textContent = r.f.unitsNum + ' u';
+  document.getElementById('sc-conc').textContent = (Math.round(r.concentration*100)/100) + ' mg/mL';
+  document.getElementById('sc-doses').textContent = Math.floor(r.doses) + ' doses';
+}});
+</script>
+</body>
+</html>

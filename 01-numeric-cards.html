@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Numeric Cards - Lux Molecules Peptide Calculator</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .num-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .num-card {
+    background: #fff; border: 1px solid var(--panel-edge);
+    border-radius: var(--radius-sm); padding: 20px 18px;
+    position: relative; overflow: hidden;
+  }
+  .num-card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  }
+  .num-card.feature { grid-column: 1 / -1; background: linear-gradient(180deg,#fffdf8,#fbf4e6); }
+  .num-card .label {
+    font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 700; margin-bottom: 10px;
+  }
+  .num-card .num {
+    font-family: 'Cinzel', serif; font-weight: 700; color: var(--ink);
+    font-size: 34px; line-height: 1;
+  }
+  .num-card.feature .num { font-size: 46px; color: var(--gold-deep); }
+  .num-card .unit { font-size: 14px; color: var(--ink-faint); font-weight: 500; letter-spacing: .04em; }
+</style>
+</head>
+<body>
+<div data-lux-header></div>
+
+<section class="hero">
+  <div class="eyebrow">Draw &amp; Dose</div>
+  <h1>Peptide Calculator</h1>
+  <p>Calculate accurate dosages for administering peptides with an insulin syringe. Select your parameters and the calculator returns every value you need at a glance.</p>
+  <div style="margin-top:16px;font-size:12px;color:var(--gold-deep);font-weight:700;letter-spacing:.22em;text-transform:uppercase">Option 01 · Numeric Cards</div>
+</section>
+
+<div class="calc-wrap">
+  <div class="panel">
+    <div class="panel-title">Your Parameters</div>
+    <div id="calc-controls"></div>
+  </div>
+  <div class="panel">
+    <div class="result-head"><h2>Result</h2></div>
+    <div class="result-viz">
+      <div class="num-grid">
+        <div class="num-card feature">
+          <div class="label">Units on Insulin Syringe</div>
+          <div class="num" id="c-units">-</div>
+        </div>
+        <div class="num-card">
+          <div class="label">Peptide Amount</div>
+          <div class="num" id="c-strength">-</div>
+        </div>
+        <div class="num-card">
+          <div class="label">BAC Water Required</div>
+          <div class="num" id="c-water">-</div>
+        </div>
+        <div class="num-card">
+          <div class="label">Final Concentration</div>
+          <div class="num" id="c-conc">-</div>
+        </div>
+        <div class="num-card">
+          <div class="label">Dose per Injection</div>
+          <div class="num" id="c-dose">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-lux-footer></div>
+
+<script src="assets/layout.js"></script>
+<script src="assets/calculator.js"></script>
+<script>
+LuxCalc.init({ render(r) {
+  document.getElementById('c-units').innerHTML = r.f.unitsNum + ' <span class="unit">units</span>';
+  document.getElementById('c-strength').innerHTML = r.f.strength.replace(' mg','') + ' <span class="unit">mg</span>';
+  document.getElementById('c-water').innerHTML = r.f.water.replace(' mL','') + ' <span class="unit">mL</span>';
+  document.getElementById('c-conc').innerHTML = (Math.round(r.concentration*100)/100) + ' <span class="unit">mg/mL</span>';
+  document.getElementById('c-dose').innerHTML = r.f.dose.replace(' mg','') + ' <span class="unit">mg</span>';
+}});
+</script>
+</body>
+</html>

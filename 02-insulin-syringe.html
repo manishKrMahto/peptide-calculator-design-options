@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insulin Syringe Graphic - Lux Molecules Peptide Calculator</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .syr-wrap { padding: 10px 0 4px; }
+  .syr-read {
+    text-align: center; margin-bottom: 26px;
+  }
+  .syr-read .big {
+    font-family: 'Cinzel', serif; font-size: 52px; font-weight: 700; color: var(--gold-deep); line-height: 1;
+  }
+  .syr-read .cap { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-faint); font-weight: 700; margin-top: 8px; }
+  svg.syringe { width: 100%; height: auto; display: block; }
+  .tick-num { font: 600 9px 'Mulish', sans-serif; fill: var(--ink-faint); }
+  .marker-num { font: 700 12px 'Cinzel', serif; fill: var(--gold-deep); }
+  .metric-row { margin-top: 28px; }
+</style>
+</head>
+<body>
+<div data-lux-header></div>
+
+<section class="hero">
+  <div class="eyebrow">Draw &amp; Dose</div>
+  <h1>Peptide Calculator</h1>
+  <p>Calculate accurate dosages for administering peptides with an insulin syringe. The exact unit mark to draw to is highlighted on a true U-100 scale.</p>
+  <div style="margin-top:16px;font-size:12px;color:var(--gold-deep);font-weight:700;letter-spacing:.22em;text-transform:uppercase">Option 02 · Insulin Syringe Graphic</div>
+</section>
+
+<div class="calc-wrap">
+  <div class="panel">
+    <div class="panel-title">Your Parameters</div>
+    <div id="calc-controls"></div>
+  </div>
+  <div class="panel">
+    <div class="result-head"><h2>Draw Syringe To</h2></div>
+    <div class="result-viz syr-wrap">
+      <div class="syr-read"><div class="big" id="s-units">-</div><div class="cap">units on a U-100 syringe</div></div>
+      <svg class="syringe" viewBox="0 0 520 130" id="s-svg" aria-label="insulin syringe">
+        <!-- barrel -->
+        <rect x="40" y="44" width="420" height="42" rx="6" fill="#ffffff" stroke="#d9cbae" stroke-width="2"/>
+        <!-- plunger flange -->
+        <rect x="20" y="38" width="14" height="54" rx="3" fill="#e7dcc4" stroke="#cdbd9c" stroke-width="2"/>
+        <!-- needle -->
+        <rect x="460" y="62" width="44" height="6" rx="3" fill="#cdbd9c"/>
+        <line x1="504" y1="65" x2="516" y2="65" stroke="#cdbd9c" stroke-width="3"/>
+        <!-- fill -->
+        <rect id="s-fill" x="42" y="46" width="0" height="38" rx="4" fill="url(#sgrad)"/>
+        <defs>
+          <linearGradient id="sgrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d9b552"/><stop offset="1" stop-color="#b8932f"/>
+          </linearGradient>
+        </defs>
+        <g id="s-ticks"></g>
+        <!-- marker -->
+        <g id="s-marker" style="opacity:0">
+          <line id="s-mline" x1="0" y1="30" x2="0" y2="92" stroke="var(--gold-deep)" stroke-width="2"/>
+          <polygon id="s-mtri" points="0,24 -6,14 6,14" fill="var(--gold-deep)"/>
+          <text id="s-mtext" class="marker-num" text-anchor="middle" y="10">0u</text>
+        </g>
+      </svg>
+
+      <div class="metric-row">
+        <div class="metric"><span class="k">Volume to draw</span><span class="v" id="s-vol">-</span></div>
+        <div class="metric"><span class="k">Concentration</span><span class="v" id="s-conc">-</span></div>
+        <div class="metric"><span class="k">Doses per vial</span><span class="v" id="s-doses">-</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-lux-footer></div>
+
+<script src="assets/layout.js"></script>
+<script src="assets/calculator.js"></script>
+<script>
+// barrel maps 0u..100u to x=42..458
+const X0 = 42, X1 = 458, Y = 65;
+const ticks = document.getElementById('s-ticks');
+for (let u = 0; u <= 100; u += 5) {
+  const x = X0 + (X1 - X0) * (u / 100);
+  const major = u % 10 === 0;
+  const ln = document.createElementNS('http://www.w3.org/2000/svg','line');
+  ln.setAttribute('x1', x); ln.setAttribute('x2', x);
+  ln.setAttribute('y1', 44); ln.setAttribute('y2', major ? 36 : 40);
+  ln.setAttribute('stroke', '#bbab8a'); ln.setAttribute('stroke-width', major ? 1.4 : 0.8);
+  ticks.appendChild(ln);
+  if (major) {
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x', x); t.setAttribute('y', 30); t.setAttribute('text-anchor','middle');
+    t.setAttribute('class','tick-num'); t.textContent = u;
+    ticks.appendChild(t);
+  }
+}
+
+LuxCalc.init({ render(r) {
+  const u = Math.min(r.units, 100);
+  const x = X0 + (X1 - X0) * (u / 100);
+  document.getElementById('s-units').textContent = r.f.unitsNum;
+  document.getElementById('s-fill').setAttribute('width', Math.max(0, x - X0));
+  const m = document.getElementById('s-marker');
+  m.style.opacity = 1;
+  m.setAttribute('transform', `translate(${x},0)`);
+  document.getElementById('s-mtext').textContent = r.f.unitsNum + 'u';
+  document.getElementById('s-vol').textContent = (Math.round(r.volumeML*1000)/1000) + ' mL';
+  document.getElementById('s-conc').textContent = (Math.round(r.concentration*100)/100) + ' mg/mL';
+  document.getElementById('s-doses').textContent = Math.floor(r.doses) + ' doses';
+}});
+</script>
+</body>
+</html>

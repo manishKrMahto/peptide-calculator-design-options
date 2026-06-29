@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Table Format - Lux Molecules Peptide Calculator</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  table.dose-tbl { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  .dose-tbl thead th {
+    text-align:left; font:700 11px 'Mulish'; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--ink-faint); padding:0 14px 12px; border-bottom:2px solid var(--panel-edge);
+  }
+  .dose-tbl tbody td { padding:13px 14px; border-bottom:1px solid #eee3cf; font-size:15px; color:var(--ink-soft); }
+  .dose-tbl tbody td:first-child { font-family:'Cinzel',serif; font-weight:700; color:var(--ink); }
+  .dose-tbl tbody tr.cur { background:linear-gradient(90deg,#fbf2dd,#fdf8ec); }
+  .dose-tbl tbody tr.cur td { color:var(--ink); font-weight:700; }
+  .dose-tbl tbody tr.cur td:first-child { color:var(--gold-deep); }
+  .pin { display:inline-block; margin-left:8px; font:700 10px 'Mulish'; letter-spacing:.1em; color:#fff; background:var(--gold); padding:2px 7px; border-radius:20px; vertical-align:middle; }
+  .tbl-note { font-size:12.5px; color:var(--ink-faint); margin-top:16px; }
+</style>
+</head>
+<body>
+<div data-lux-header></div>
+
+<section class="hero">
+  <div class="eyebrow">Draw &amp; Dose</div>
+  <h1>Peptide Calculator</h1>
+  <p>Calculate accurate dosages for administering peptides with an insulin syringe. A reference table converts each dose to a draw volume and syringe units at your concentration.</p>
+  <div style="margin-top:16px;font-size:12px;color:var(--gold-deep);font-weight:700;letter-spacing:.22em;text-transform:uppercase">Option 08 · Table Format</div>
+</section>
+
+<div class="calc-wrap">
+  <div class="panel">
+    <div class="panel-title">Your Parameters</div>
+    <div id="calc-controls"></div>
+  </div>
+  <div class="panel">
+    <div class="result-head"><h2>Conversion Table</h2></div>
+    <div class="result-viz">
+      <table class="dose-tbl">
+        <thead><tr><th>Dose</th><th>Volume</th><th>Syringe Units</th></tr></thead>
+        <tbody id="tbl-body"></tbody>
+      </table>
+      <p class="tbl-note" id="tbl-note">At your current concentration. The highlighted row is your selected dose.</p>
+    </div>
+  </div>
+</div>
+
+<div data-lux-footer></div>
+
+<script src="assets/layout.js"></script>
+<script src="assets/calculator.js"></script>
+<script>
+function mcg(mg){ return mg >= 1 ? (Math.round(mg*1000)/1000)+' mg' : Math.round(mg*1000)+' mcg'; }
+LuxCalc.init({ render(r) {
+  const conc = r.concentration; // mg/mL
+  // build dose list around the selection
+  const base = [0.1,0.25,0.5,0.75,1,1.5,2,2.5,5,7.5,10,12.5,15];
+  const set = Array.from(new Set(base.concat([r.dose]))).filter(d=>d>0).sort((a,b)=>a-b);
+  const body = document.getElementById('tbl-body'); body.innerHTML='';
+  set.forEach(d => {
+    const vol = d / conc;
+    const units = vol * 100;
+    const cur = Math.abs(d - r.dose) < 1e-9;
+    const tr = document.createElement('tr');
+    if (cur) tr.className='cur';
+    tr.innerHTML = `<td>${mcg(d)}${cur?'<span class="pin">SELECTED</span>':''}</td>`+
+                   `<td>${(Math.round(vol*1000)/1000)} mL</td>`+
+                   `<td>${(Math.round(units*10)/10)} units</td>`;
+    body.appendChild(tr);
+  });
+  document.getElementById('tbl-note').textContent =
+    `At ${Math.round(conc*100)/100} mg/mL (${r.f.strength} in ${r.f.water}). Highlighted row is your selected dose - ${r.f.unitsNum} units.`;
+}});
+</script>
+</body>
+</html>

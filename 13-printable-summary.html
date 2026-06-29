@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Printable Summary Card - Lux Molecules Peptide Calculator</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .card {
+    background:#fffdf8; border:1px solid var(--panel-edge); border-radius:16px;
+    padding:0; overflow:hidden; box-shadow:var(--shadow-sm);
+  }
+  .card-top {
+    background:linear-gradient(180deg,#fbf2dd,#f6ead0); padding:22px 26px;
+    border-bottom:2px solid var(--gold); display:flex; align-items:center; justify-content:space-between;
+  }
+  .card-top .t { font-family:'Cinzel',serif; font-weight:700; font-size:18px; color:var(--ink); letter-spacing:.08em; }
+  .card-top .badge { font:700 10px 'Mulish'; letter-spacing:.14em; color:var(--gold-deep); border:1px solid var(--gold); border-radius:20px; padding:4px 10px; }
+  .card-grid { display:grid; grid-template-columns:1fr 1fr; }
+  .ci { padding:18px 26px; border-bottom:1px solid #eee3cf; }
+  .ci:nth-child(odd){ border-right:1px solid #eee3cf; }
+  .ci .l { font:700 11px 'Mulish'; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); }
+  .ci .v { font-family:'Cinzel',serif; font-size:26px; font-weight:700; color:var(--ink); margin-top:4px; }
+  .ci.hero-ci { grid-column:1/-1; background:linear-gradient(90deg,#fbf4e6,#fdf9ef); text-align:center; }
+  .ci.hero-ci .v { font-size:40px; color:var(--gold-deep); }
+  .card-foot { padding:16px 26px; font-size:11.5px; color:var(--ink-faint); text-align:center; }
+  .print-btn {
+    display:inline-flex; align-items:center; gap:8px; margin:0 auto 4px; cursor:pointer;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold)); color:#fff; border:none;
+    font:700 13px 'Mulish'; letter-spacing:.08em; padding:12px 22px; border-radius:10px; box-shadow:var(--shadow-sm);
+  }
+  .print-row { text-align:center; margin-top:18px; }
+  @media print {
+    body { background:#fff; }
+    [data-lux-header], .hero, .panel.controls-panel, [data-lux-footer], .print-row, .result-head { display:none !important; }
+    .calc-wrap { display:block; padding:0; }
+    .card { box-shadow:none; border:1.5px solid #000; }
+  }
+</style>
+</head>
+<body>
+<div data-lux-header></div>
+
+<section class="hero">
+  <div class="eyebrow">Draw &amp; Dose</div>
+  <h1>Peptide Calculator</h1>
+  <p>Calculate accurate dosages for administering peptides with an insulin syringe. Generate a clean summary card with every value, ready to print or save for reference.</p>
+  <div style="margin-top:16px;font-size:12px;color:var(--gold-deep);font-weight:700;letter-spacing:.22em;text-transform:uppercase">Option 13 · Printable Summary Card</div>
+</section>
+
+<div class="calc-wrap">
+  <div class="panel controls-panel">
+    <div class="panel-title">Your Parameters</div>
+    <div id="calc-controls"></div>
+  </div>
+  <div class="panel" style="background:transparent;border:none;box-shadow:none;padding:0">
+    <div class="result-head"><h2>Summary Card</h2></div>
+    <div class="result-viz">
+      <div class="card" id="print-card">
+        <div class="card-top">
+          <span class="t">Peptide Dose Card</span>
+          <span class="badge">LUX MOLECULES</span>
+        </div>
+        <div class="card-grid">
+          <div class="ci hero-ci"><div class="l">Draw Syringe To</div><div class="v" id="p-units">-</div></div>
+          <div class="ci"><div class="l">Peptide Dose</div><div class="v" id="p-dose">-</div></div>
+          <div class="ci"><div class="l">Volume to Draw</div><div class="v" id="p-vol">-</div></div>
+          <div class="ci"><div class="l">Vial Strength</div><div class="v" id="p-strength">-</div></div>
+          <div class="ci"><div class="l">BAC Water Added</div><div class="v" id="p-water">-</div></div>
+          <div class="ci"><div class="l">Concentration</div><div class="v" id="p-conc">-</div></div>
+          <div class="ci"><div class="l">Doses per Vial</div><div class="v" id="p-doses">-</div></div>
+        </div>
+        <div class="card-foot">For research use only · not for human consumption · U-100 insulin syringe (100 units = 1 mL)</div>
+      </div>
+      <div class="print-row">
+        <button class="print-btn" onclick="window.print()">&#128424; Print / Save as PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-lux-footer></div>
+
+<script src="assets/layout.js"></script>
+<script src="assets/calculator.js"></script>
+<script>
+LuxCalc.init({ render(r) {
+  document.getElementById('p-units').textContent=(Math.round(r.units*10)/10)+' units';
+  document.getElementById('p-dose').textContent=r.f.dose;
+  document.getElementById('p-vol').textContent=(Math.round(r.volumeML*1000)/1000)+' mL';
+  document.getElementById('p-strength').textContent=r.f.strength;
+  document.getElementById('p-water').textContent=r.f.water;
+  document.getElementById('p-conc').textContent=(Math.round(r.concentration*100)/100)+' mg/mL';
+  document.getElementById('p-doses').textContent=Math.floor(r.doses)+' doses';
+}});
+</script>
+</body>
+</html>

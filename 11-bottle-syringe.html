@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bottle + Syringe - Lux Molecules Peptide Calculator</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .combo { display:block; }
+  svg.combo-svg { width:100%; height:auto; }
+  .tick-num { font:600 8px 'Mulish'; fill:var(--ink-faint); }
+  .lab { font:700 11px 'Cinzel'; fill:var(--ink-soft); }
+  .metric-row { margin-top:22px; }
+</style>
+</head>
+<body>
+<div data-lux-header></div>
+
+<section class="hero">
+  <div class="eyebrow">Draw &amp; Dose</div>
+  <h1>Peptide Calculator</h1>
+  <p>Calculate accurate dosages for administering peptides with an insulin syringe. See the reconstituted vial alongside the syringe drawn to your exact dose.</p>
+  <div style="margin-top:16px;font-size:12px;color:var(--gold-deep);font-weight:700;letter-spacing:.22em;text-transform:uppercase">Option 11 · Bottle + Syringe Illustration</div>
+</section>
+
+<div class="calc-wrap">
+  <div class="panel">
+    <div class="panel-title">Your Parameters</div>
+    <div id="calc-controls"></div>
+  </div>
+  <div class="panel">
+    <div class="result-head"><h2>Vial &amp; Syringe</h2></div>
+    <div class="result-viz">
+      <svg class="combo-svg" viewBox="0 0 460 240" id="cb-svg" aria-label="vial and syringe"></svg>
+      <div class="metric-row">
+        <div class="metric"><span class="k">Draw syringe to</span><span class="v" id="cb-units">-</span></div>
+        <div class="metric"><span class="k">Volume to draw</span><span class="v" id="cb-vol">-</span></div>
+        <div class="metric"><span class="k">Concentration</span><span class="v" id="cb-conc">-</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-lux-footer></div>
+
+<script src="assets/layout.js"></script>
+<script src="assets/calculator.js"></script>
+<script>
+const SVGNS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('cb-svg');
+function el(t,a,txt){const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
+
+function build(r){
+  svg.innerHTML='';
+  const defs=el('defs');
+  const lg=el('linearGradient',{id:'gold',x1:0,y1:0,x2:0,y2:1});
+  lg.appendChild(el('stop',{offset:0,'stop-color':'#e6c668'})); lg.appendChild(el('stop',{offset:1,'stop-color':'#b8932f'}));
+  const lg2=el('linearGradient',{id:'goldH',x1:0,y1:0,x2:1,y2:0});
+  lg2.appendChild(el('stop',{offset:0,'stop-color':'#e6c668'})); lg2.appendChild(el('stop',{offset:1,'stop-color':'#b8932f'}));
+  defs.appendChild(lg); defs.appendChild(lg2); svg.appendChild(defs);
+
+  /* ---- VIAL (left) ---- */
+  const vx=46, vw=70, vTop=70, vBot=200;
+  svg.appendChild(el('rect',{x:vx+16,y:34,width:vw-32,height:14,rx:3,fill:'#8a6d1d'}));
+  svg.appendChild(el('rect',{x:vx+8,y:46,width:vw-16,height:16,rx:4,fill:'#cdbd9c'}));
+  svg.appendChild(el('rect',{x:vx+18,y:60,width:vw-36,height:12,fill:'#e7dcc4',stroke:'#d9cbae'}));
+  svg.appendChild(el('rect',{x:vx,y:70,width:vw,height:vBot-70+6,rx:13,fill:'#fbf7ee',stroke:'#d9cbae','stroke-width':2}));
+  const cap=Math.max(5,r.water); const frac=Math.min(1,r.water/cap);
+  const fy=vBot-(vBot-vTop)*frac;
+  svg.appendChild(el('rect',{x:vx+3,y:fy,width:vw-6,height:vBot-fy+3,rx:9,fill:'url(#gold)'}));
+  svg.appendChild(el('rect',{x:vx+3,y:fy,width:vw-6,height:3,fill:'rgba(255,255,255,.45)'}));
+  svg.appendChild(el('rect',{x:vx+7,y:84,width:8,height:90,rx:4,fill:'rgba(255,255,255,.35)'}));
+  svg.appendChild(el('text',{x:vx+vw/2,y:224,'text-anchor':'middle',class:'lab'},'Reconstituted vial'));
+
+  /* ---- SYRINGE (right, horizontal) ---- */
+  const sx0=170, sx1=410, sy=120, bh=34;
+  svg.appendChild(el('rect',{x:sx0-18,y:sy-26,width:13,height:52,rx:3,fill:'#e7dcc4',stroke:'#cdbd9c','stroke-width':2}));
+  svg.appendChild(el('rect',{x:sx0,y:sy-bh/2,width:sx1-sx0,height:bh,rx:5,fill:'#fff',stroke:'#d9cbae','stroke-width':2}));
+  // fill
+  const u=Math.min(r.units,100);
+  const fw=(sx1-sx0)*(u/100);
+  svg.appendChild(el('rect',{x:sx0+2,y:sy-bh/2+2,width:fw,height:bh-4,rx:4,fill:'url(#goldH)'}));
+  // needle
+  svg.appendChild(el('rect',{x:sx1,y:sy-3,width:34,height:6,rx:3,fill:'#cdbd9c'}));
+  svg.appendChild(el('line',{x1:sx1+34,y1:sy,x2:sx1+44,y2:sy,stroke:'#cdbd9c','stroke-width':3}));
+  // ticks
+  for(let v=0;v<=100;v+=10){
+    const x=sx0+(sx1-sx0)*(v/100);
+    svg.appendChild(el('line',{x1:x,y1:sy-bh/2,x2:x,y2:sy-bh/2-7,stroke:'#bbab8a','stroke-width':1.2}));
+    svg.appendChild(el('text',{x:x,y:sy-bh/2-11,'text-anchor':'middle',class:'tick-num'},v));
+  }
+  // marker
+  const mx=sx0+(sx1-sx0)*(u/100);
+  svg.appendChild(el('line',{x1:mx,y1:sy-bh/2-2,x2:mx,y2:sy+bh/2+12,stroke:'#8a6d1d','stroke-width':2}));
+  svg.appendChild(el('text',{x:mx,y:sy+bh/2+26,'text-anchor':'middle',class:'lab',fill:'#8a6d1d'},(Math.round(r.units*10)/10)+' u'));
+  svg.appendChild(el('text',{x:(sx0+sx1)/2,y:224,'text-anchor':'middle',class:'lab'},'Drawn to dose'));
+  // arrow vial->syringe
+  svg.appendChild(el('path',{d:'M126 120 L160 120',stroke:'#c3b291','stroke-width':2,'marker-end':''}));
+  svg.appendChild(el('polygon',{points:'160,120 150,115 150,125',fill:'#c3b291'}));
+}
+LuxCalc.init({ render(r) {
+  build(r);
+  document.getElementById('cb-units').textContent=(Math.round(r.units*10)/10)+' u';
+  document.getElementById('cb-vol').textContent=(Math.round(r.volumeML*1000)/1000)+' mL';
+  document.getElementById('cb-conc').textContent=(Math.round(r.concentration*100)/100)+' mg/mL';
+}});
+</script>
+</body>
+</html>
